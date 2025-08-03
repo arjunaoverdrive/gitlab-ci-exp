@@ -4,8 +4,8 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.ext.asyncio.session import AsyncSession
 from sqlalchemy.orm.session import sessionmaker
 
-from database import get_db, Base
-from main import app
+from ..app.database import get_db, Base
+from ..app.main import app
 
 DATABASE_URL_TEST = "sqlite+aiosqlite:///:memory:"
 test_engine = create_async_engine(DATABASE_URL_TEST, echo=True)
