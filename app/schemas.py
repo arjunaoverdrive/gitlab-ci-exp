@@ -39,7 +39,8 @@ class CreateRecipe(BaseRecipe):
 
 class FullRecipe(BaseRecipe):
     id: int
-    ingredients: List["BaseIngredient"] = Field(description="Список ингредиентов")
+    ingredients: List["BaseIngredient"] = (
+        Field(description="Список ингредиентов"))
     description: str = Field(description="Описание рецепта")
 
     class Config:

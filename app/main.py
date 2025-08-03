@@ -1,7 +1,6 @@
-from typing import Any, List, Sequence
+from typing import List, Sequence, Optional
 
 from fastapi import Depends, FastAPI, Path
-from sqlalchemy import Row, RowMapping
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
@@ -27,7 +26,7 @@ async def shutdown():
 
 @app.post("/recipes", response_model=s.FullRecipe, status_code=201)
 async def recipes(
-    recipe: s.CreateRecipe, session: AsyncSession = Depends(get_db)
+        recipe: s.CreateRecipe, session: AsyncSession = Depends(get_db)
 ) -> m.Recipe:
     recipe_dict = recipe.dict()
     ingredients_dicts = []
@@ -45,23 +44,24 @@ async def recipes(
 
 
 @app.get("/recipes", response_model=List[s.SimpleRecipe])
-async def recipes(session: AsyncSession = Depends(get_db)) -> Sequence[Recipe]:
+async def list_recipes(session: AsyncSession = Depends(get_db)) -> (
+        Sequence)[Recipe]:
     res = await session.execute(select(Recipe))
     return res.scalars().all()
 
 
 @app.get("/recipes/{recipe_id}", response_model=s.FullRecipe)
 async def recipe(
-    recipe_id: int = Path(..., title="Id of the recipe"),
-    session: AsyncSession = Depends(get_db),
-) -> Row[Any] | RowMapping:
-    res = await session.execute(select(Recipe).where(Recipe.id == recipe_id))
+        recipe_id: int = Path(..., title="Id of the recipe"),
+        session: AsyncSession = Depends(get_db),
+) -> s.FullRecipe:
+    res = await session.execute(select(Recipe).filter_by(id=recipe_id))
 
-    res_recipe = res.scalars().one_or_none()
+    res_recipe: Optional[Recipe] = res.scalars().one_or_none()
     if not res_recipe:
         raise NotFoundException(detail=f"Recipe with id {recipe_id} not found")
 
     res_recipe.views += 1
     await session.commit()
 
-    return res_recipe
+    return s.FullRecipe.from_orm(res_recipe)

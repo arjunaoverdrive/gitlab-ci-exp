@@ -1,5 +1,8 @@
+from typing import List
+
 from sqlalchemy import Column, ForeignKey, Integer, String, Table
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, Mapped
+from sqlalchemy.testing.schema import mapped_column
 
 from app.database import Base
 
@@ -13,13 +16,13 @@ integration_table = Table(
 
 class Recipe(Base):
     __tablename__ = "recipes"
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, index=True)
-    cooking_time = Column(Integer, index=True)
-    description = Column(String)
-    views = Column(Integer, server_default="0")
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String, index=True)
+    cooking_time: Mapped[int] = mapped_column(Integer, index=True)
+    description: Mapped[str] = mapped_column(String)
+    views: Mapped[int] = mapped_column(Integer, server_default="0")
 
-    ingredients = relationship(
+    ingredients : Mapped[List['Ingredient']]= relationship(
         "Ingredient",
         secondary=integration_table,
         back_populates="recipes",
@@ -29,10 +32,10 @@ class Recipe(Base):
 
 class Ingredient(Base):
     __tablename__ = "ingredients"
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, index=True)
-    amount = Column(Integer)
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String, index=True)
+    amount: Mapped[int] = mapped_column(Integer)
 
-    recipes = relationship(
+    recipes: Mapped[List[Recipe]] = relationship(
         "Recipe", secondary=integration_table, back_populates="ingredients"
     )

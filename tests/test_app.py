@@ -1,14 +1,14 @@
 import pytest
-from app.database import Base, get_db
-from app.main import app
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import create_async_engine
-from sqlalchemy.ext.asyncio.session import AsyncSession
-from sqlalchemy.orm.session import sessionmaker
+from sqlalchemy.ext.asyncio.session import AsyncSession, async_sessionmaker
+
+from app.database import Base, get_db
+from app.main import app
 
 DATABASE_URL_TEST = "sqlite+aiosqlite:///:memory:"
 test_engine = create_async_engine(DATABASE_URL_TEST, echo=True)
-test_async_session = sessionmaker(
+test_async_session = async_sessionmaker(
     bind=test_engine, expire_on_commit=False, class_=AsyncSession
 )
 
