@@ -1,4 +1,4 @@
-from typing import List, Sequence, Optional
+from typing import List, Optional, Sequence
 
 from fastapi import Depends, FastAPI, Path
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,7 +26,7 @@ async def shutdown():
 
 @app.post("/recipes", response_model=s.FullRecipe, status_code=201)
 async def recipes(
-        recipe: s.CreateRecipe, session: AsyncSession = Depends(get_db)
+        recipe: s.CreateRecipe, session: AsyncSession = Depends(get_db)  # noqa: B008, E501
 ) -> m.Recipe:
     recipe_dict = recipe.dict()
     ingredients_dicts = []
@@ -44,7 +44,7 @@ async def recipes(
 
 
 @app.get("/recipes", response_model=List[s.SimpleRecipe])
-async def list_recipes(session: AsyncSession = Depends(get_db)) -> (
+async def list_recipes(session: AsyncSession = Depends(get_db)) -> (  # noqa: B008, E501
         Sequence)[Recipe]:
     res = await session.execute(select(Recipe))
     return res.scalars().all()
@@ -52,8 +52,8 @@ async def list_recipes(session: AsyncSession = Depends(get_db)) -> (
 
 @app.get("/recipes/{recipe_id}", response_model=s.FullRecipe)
 async def recipe(
-        recipe_id: int = Path(..., title="Id of the recipe"),
-        session: AsyncSession = Depends(get_db),
+        recipe_id: int = Path(..., title="Id of the recipe"),  # noqa: B008
+        session: AsyncSession = Depends(get_db),  # noqa: B008
 ) -> s.FullRecipe:
     res = await session.execute(select(Recipe).filter_by(id=recipe_id))
 

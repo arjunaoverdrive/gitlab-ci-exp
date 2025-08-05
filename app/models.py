@@ -1,7 +1,7 @@
 from typing import List
 
 from sqlalchemy import Column, ForeignKey, Integer, String, Table
-from sqlalchemy.orm import relationship, Mapped
+from sqlalchemy.orm import Mapped, relationship
 from sqlalchemy.testing.schema import mapped_column
 
 from app.database import Base
@@ -22,7 +22,7 @@ class Recipe(Base):
     description: Mapped[str] = mapped_column(String)
     views: Mapped[int] = mapped_column(Integer, server_default="0")
 
-    ingredients : Mapped[List['Ingredient']]= relationship(
+    ingredients: Mapped[List["Ingredient"]] = relationship(
         "Ingredient",
         secondary=integration_table,
         back_populates="recipes",
